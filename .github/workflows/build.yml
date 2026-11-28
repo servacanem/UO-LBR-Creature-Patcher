@@ -1,0 +1,32 @@
+name: Build Windows preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run patch safety tests
+        run: dotnet run --project tests/Tests.csproj --configuration Release
+      - name: Build standalone Windows x64 executable
+        run: dotnet publish src/UO-LBR-Creature-Patcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $file = 'publish/UO-LBR-Creature-Patcher.exe'
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  UO-LBR-Creature-Patcher.exe" | Set-Content -Encoding ascii publish/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UO-LBR-Creature-Patcher-win-x64-preview
+          path: |
+            publish/UO-LBR-Creature-Patcher.exe
+            publish/SHA256SUMS.txt
+          if-no-files-found: error
