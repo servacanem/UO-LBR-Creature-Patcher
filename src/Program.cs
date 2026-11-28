@@ -22,6 +22,8 @@ internal sealed class MainForm : Form
     internal MainForm()
     {
         Text = "UO LBR Creature Graphics Patcher — 1.0.0";
+        // Use the embedded executable icon for the window and taskbar.
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
         ClientSize = new Size(740,540); MinimumSize = new Size(760,580);
         StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI",10);
         var panel = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 1, RowCount = 10 };
@@ -33,7 +35,7 @@ internal sealed class MainForm : Form
         selection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); selection.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         var browse = new Button { Text = "Browse…", AutoSize = true }; selection.Controls.Add(folder,0,0); selection.Controls.Add(browse,1,0); panel.Controls.Add(selection,0,2);
         panel.Controls.Add(main,0,3);
-        panel.Controls.Add(new Label { Text = "Daemon, Balron, spiders, gargoyles, orcs, Titan and other selected legacy creatures.", AutoSize = true, Margin = new Padding(24,0,3,10) },0,4);
+        panel.Controls.Add(new Label { Text = "Daemon, spiders, gargoyles, orcs, Evil Mages, Ancient Wyrm and more.", AutoSize = true, Margin = new Padding(24,0,3,10) },0,4);
         panel.Controls.Add(mounts,0,5);
         panel.Controls.Add(new Label { Text = "Ki-rin, Unicorn, Ridgebacks and Giant Beetle (world creature bodies).", AutoSize = true, Margin = new Padding(24,0,3,10) },0,6);
         panel.Controls.Add(new Label

@@ -1,7 +1,10 @@
 # Changelog
 
-## 1.0.0 — initial stable release
+## 1.0.0 — initial release candidate
 
+- Add a dog sprite application icon.
+- Restore Ancient Wyrm bodies 46 and 798 together, as confirmed in-game; preserve body 105 and all existing aliases and hues.
+- Restore Evil Mage bodies 124–126 with human animation classification (`HUMAN 0`) to render clothing. Human classification was confirmed in-game; exact flag setting in this build still needs verification.
 - Retain the restoration rules and account-risk warnings from 0.1.2.
 - Maintainer verified independent patch options and original-file restoration on the Classic Client.
 - Add project motivation, release documentation and GitHub build provenance attestations.

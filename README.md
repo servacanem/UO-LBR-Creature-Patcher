@@ -2,7 +2,7 @@
 
 An open-source Windows utility for restoring selected classic creature graphics in the Ultima Online Classic Client, including pre-LBR artwork and an optional set of early mountable-creature appearances.
 
-**Version 1.0.0.** The C# implementation was manually tested by the project maintainer on the Classic Client, including both restoration options independently and restoration of the original files. No official game files or artwork are included. See [Releases](https://github.com/servacanem/UO-LBR-Creature-Patcher/releases) for published executables.
+**Version 1.0.0.** The C# implementation was manually tested by the project maintainer on the Classic Client, including both restoration options independently and restoration of the original files. No game definition files or animation archives are included. The application icon uses the supplied dog sprite; it is not covered by the source-code MIT license, and no rights to Ultima Online artwork are claimed. The Ancient Wyrm dual-redirect restoration was confirmed in-game. The Evil Mage human classification restored clothing in manual testing; the exact flag value used in this build (0) should be confirmed in-game before publication. See [Releases](https://github.com/servacanem/UO-LBR-Creature-Patcher/releases) for published executables.
 
 ## Project Motivation
 
@@ -30,9 +30,11 @@ The application displays a warning and requires affirmative acknowledgment befor
 
 ## What changes
 
-- Classic creatures: Daemon, Balron, Giant/Dread/Frost Spiders, Ice Fiend, Imp, Skeletal Mage, Fire and Stone Gargoyles, Orc Scout, Orc Bomber, Orc Brute, Wyvern, Kraken/Leviathan, Titan, Terathan Avenger, Mummy, and Phoenix.
+- Classic creatures: Daemon, Balron, Giant/Dread/Frost Spiders, Ice Fiend, Imp, Skeletal Mage, Fire and Stone Gargoyles, Orc Scout, Orc Bomber, Orc Brute, Wyvern, Kraken/Leviathan, Titan, Terathan Avenger, Mummy, Phoenix, Evil Mages (124–126), and Ancient Wyrm (46 and 798).
 - Optional early mountable creatures: Ki-rin, Unicorn, Ridgebacks and Giant Beetle. These are world creature bodies; ethereal mount reward bodies are untouched.
 - Succubus and other unselected creatures are left alone. Some old appearances were reused artwork rather than unique models. Phoenix uses the selected eagle appearance; it is not a claim that this is a verified pre-LBR Phoenix model.
+
+Ancient Wyrm bodies 46 and 798 have their LBR redirects disabled while retaining the original dragon aliases and hues, including the unchanged mapping for body 105. Evil Mages retain their existing human-body aliases and hues; the patch changes their animation classification from `MONSTER 0` to `HUMAN 0` to allow equipment rendering. It does not attempt to enable their paperdoll windows.
 
 ## Usage
 

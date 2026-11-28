@@ -8,5 +8,6 @@
     <AssemblyName>UO-LBR-Creature-Patcher</AssemblyName>
     <Version>1.0.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>dog.ico</ApplicationIcon>
   </PropertyGroup>
 </Project>
