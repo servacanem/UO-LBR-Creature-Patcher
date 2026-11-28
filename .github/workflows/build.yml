@@ -1,10 +1,12 @@
-name: Build Windows preview
+name: Build Windows executable
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+  id-token: write
+  attestations: write
 jobs:
   build:
     runs-on: windows-latest
@@ -23,9 +25,13 @@ jobs:
           $file = 'publish/UO-LBR-Creature-Patcher.exe'
           $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  UO-LBR-Creature-Patcher.exe" | Set-Content -Encoding ascii publish/SHA256SUMS.txt
+      - name: Attest executable build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: publish/UO-LBR-Creature-Patcher.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: UO-LBR-Creature-Patcher-win-x64-preview
+          name: UO-LBR-Creature-Patcher-win-x64
           path: |
             publish/UO-LBR-Creature-Patcher.exe
             publish/SHA256SUMS.txt
