@@ -21,7 +21,7 @@ internal sealed class MainForm : Form
 
     internal MainForm()
     {
-        Text = "UO LBR Creature Graphics Patcher — 0.1.0 preview";
+        Text = "UO LBR Creature Graphics Patcher — 0.1.1 preview";
         ClientSize = new Size(690,430); MinimumSize = new Size(620,450);
         StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI",10);
         var panel = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 1, RowCount = 9 };

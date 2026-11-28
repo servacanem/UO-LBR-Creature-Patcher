@@ -10,6 +10,38 @@ var original = new Dictionary<string,byte[]> {
  ["mobtypes.txt"] = Encoding.Latin1.GetBytes("# 130\tMONSTER\t8\r\n189\tMONSTER\t10000\r\n832\tMONSTER\t10008\t0 # Phoenix\r\n130\tMONSTER\t10000 # Modern\r\n# byte preservation: \u00e9\n")
 };
 void Assert(bool condition,string what) { if (!condition) throw new Exception(what); }
+// Regression: clean baselines may already have Daemon and Giant Spider redirects disabled.
+var legacy = original.ToDictionary(p => p.Key, p => p.Value.ToArray());
+string legacyBc = Encoding.Latin1.GetString(legacy["Bodyconv.def"])
+    .Replace("9\t9\t-1\t-1\t-1\t-1\r\n", "#9\t9\t-1\t-1\t-1\t-1\r\n9  -1 -1 -1 -1 -1 # existing legacy\r\n")
+    .Replace("28\t5\t-1\t-1\t-1\t-1\r\n", "#28\t5\t-1\t-1\t-1\t-1\r\n28\t-1\t-1\t-1\t-1\t-1\r\n");
+legacy["Bodyconv.def"] = Encoding.Latin1.GetBytes(legacyBc);
+var legacyPatched = PatchRules.Build(legacy,true,true);
+string legacyResult = Encoding.Latin1.GetString(legacyPatched["Bodyconv.def"]);
+Assert(legacyResult.Contains("9  -1 -1 -1 -1 -1 # existing legacy\r\n"),"Existing daemon entry changed");
+Assert(legacyResult.Contains("28\t-1\t-1\t-1\t-1\t-1\r\n"),"Existing spider entry changed");
+Assert(legacyResult.Contains("10\t-1\t-1\t-1\t-1\t-1\r\n"),"Other redirects not patched");
+var invalid = legacy.ToDictionary(p => p.Key, p => p.Value.ToArray());
+invalid["Bodyconv.def"] = Encoding.Latin1.GetBytes(legacyBc.Replace("9  -1 -1 -1 -1 -1 # existing legacy", "9  99 -1 -1 -1 -1"));
+bool invalidRefused = false;
+try { PatchRules.Build(invalid,true,false); } catch (InvalidDataException) { invalidRefused = true; }
+Assert(invalidRefused,"Unexpected Daemon redirect was accepted");
+invalid["Bodyconv.def"] = Encoding.Latin1.GetBytes(legacyBc + "9 -1 -1 -1 -1 -1\r\n");
+invalidRefused = false;
+try { PatchRules.Build(invalid,true,false); } catch (InvalidDataException) { invalidRefused = true; }
+Assert(invalidRefused,"Duplicate active Daemon redirect was accepted");
+string legacyDirectory = Path.Combine(Path.GetTempPath(),"lbr-legacy-test-"+Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(legacyDirectory);
+try {
+    foreach (var (name,bytes) in legacy) File.WriteAllBytes(Path.Combine(legacyDirectory,name),bytes);
+    foreach (var (main,mounts) in new[]{(true,false),(true,true),(false,true),(false,false)}) {
+        PatchStore.Apply(legacyDirectory,main,mounts);
+        var expected = PatchRules.Build(legacy,main,mounts);
+        foreach (var n in PatchRules.Names) Assert(File.ReadAllBytes(Path.Combine(legacyDirectory,n)).SequenceEqual(expected[n]),"Legacy baseline configuration mismatch: "+n);
+    }
+    PatchStore.Apply(legacyDirectory,false,false,true);
+    foreach (var n in PatchRules.Names) Assert(File.ReadAllBytes(Path.Combine(legacyDirectory,n)).SequenceEqual(legacy[n]),"Legacy baseline restore not exact: "+n);
+} finally { Directory.Delete(legacyDirectory,true); }
 string directory=Path.Combine(Path.GetTempPath(),"lbr-test-"+Guid.NewGuid().ToString("N")); Directory.CreateDirectory(directory);
 try {
  foreach(var (name,bytes) in original) File.WriteAllBytes(Path.Combine(directory,name),bytes);

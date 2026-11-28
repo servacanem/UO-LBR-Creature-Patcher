@@ -2,7 +2,7 @@
 
 An open-source Windows utility for restoring selected classic creature graphics in the Ultima Online Classic Client, including pre-LBR artwork and an optional set of early mountable-creature appearances.
 
-**Development preview (0.1.0).** The original PowerShell prototype was manually tested for patching and restoration. This C# rewrite must pass the automated tests and be tested in the live Classic Client before a public stable release. No official game files or artwork are included.
+**Development preview (0.1.1).** The original PowerShell prototype was manually tested for patching and restoration. This C# rewrite must pass the automated tests and be tested in the live Classic Client before a public stable release. No official game files or artwork are included.
 
 ## What changes
 
@@ -19,7 +19,7 @@ An open-source Windows utility for restoring selected classic creature graphics 
 
 ## Updates and recovery
 
-Restore originals before running official client updates. The tool stores SHA-256 hashes of the baseline and expected current files. It refuses to patch or restore if those files differ from the recorded configuration. It also refuses unexpected targeted mappings, rather than guessing at new client formats.
+Restore originals before running official client updates. The tool stores SHA-256 hashes of the baseline and expected current files. It refuses to patch or restore if those files differ from the recorded configuration. It also refuses unexpected targeted mappings, rather than guessing at new client formats. The known already-disabled Daemon (9) and Giant Spider (28) redirects are accepted and preserved exactly; restoring returns to your own original baseline, not a guessed stock configuration.
 
 If an update or external edit causes a mismatch, do not force old files into a new client. Preserve the backup and ask for help if necessary. Once you have independently restored or repaired the three files to a known-clean version matching your updated client, move the old `UO-LBR-Patcher-Backup` directory outside the client folder. Reopen the patcher and establish a new baseline. Keep old backups until you confirm the new configuration works. If a write is interrupted, the original backup remains available for manual recovery; use only a backup from the matching client version.
 

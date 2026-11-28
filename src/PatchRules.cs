@@ -49,6 +49,11 @@ internal static class PatchRules
     private static string Redirect(string text, int id, string original)
     {
         Count(text, $@"[ \t]*{id}[ \t]+[^\r\n]*", 1, $"Bodyconv.def {id}");
+        // Some clean baselines already use the original Daemon and Giant Spider art.
+        // Accept only this exact known legacy state, not arbitrary redirects.
+        if ((id == 9 || id == 28) &&
+            Line($@"[ \t]*{id}(?:[ \t]+-1){{5}}" + End).IsMatch(text))
+            return text;
         return ReplaceOne(text, $@"([ \t]*{id}[ \t]+){original}({End})", "${1}-1\t-1\t-1\t-1\t-1${2}", $"Bodyconv.def {id}");
     }
     internal static Dictionary<string,byte[]> Build(IReadOnlyDictionary<string,byte[]> baseline, bool main, bool mounts)
