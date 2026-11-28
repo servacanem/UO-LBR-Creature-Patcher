@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — initial stable release
+
+- Retain the restoration rules and account-risk warnings from 0.1.2.
+- Maintainer verified independent patch options and original-file restoration on the Classic Client.
+- Add project motivation, release documentation and GitHub build provenance attestations.
+
 ## 0.1.2 — development preview
 
 - Add prominent Rules of Conduct and account-risk notices to the application and documentation.

@@ -2,7 +2,19 @@
 
 An open-source Windows utility for restoring selected classic creature graphics in the Ultima Online Classic Client, including pre-LBR artwork and an optional set of early mountable-creature appearances.
 
-**Development preview (0.1.2).** The original PowerShell prototype was manually tested for patching and restoration. This C# rewrite must pass the automated tests and be tested in the live Classic Client before a public stable release. No official game files or artwork are included.
+**Version 1.0.0.** The C# implementation was manually tested by the project maintainer on the Classic Client, including both restoration options independently and restoration of the original files. No official game files or artwork are included. See [Releases](https://github.com/servacanem/UO-LBR-Creature-Patcher/releases) for published executables.
+
+## Project Motivation
+
+This project was born out of nostalgia, an appreciation for Ultima Online's original artwork, and a desire to preserve a small piece of the game's visual history.
+
+For many longtime players, the creature graphics that existed before the release of Lord Blackthorn's Revenge in 2002 are part of what made Britannia feel like Britannia. These familiar appearances carry decades of memories and represent an era of the game that many of us still hold dear.
+
+Much of that original artwork remains within the Classic Client's data files, even though newer animations have since replaced it. The purpose of this project is to make restoring those familiar appearances simple, transparent, and reversible.
+
+Ideally, Broadsword would someday introduce an official option within the Classic Client that allows players to experience these historical graphics again, eliminating the need for an unofficial utility altogether.
+
+This is a non-commercial passion project motivated by nostalgia and historical preservation. It is not intended to provide any competitive gameplay advantage, but rather to recapture a little of the magic that made so many of us fall in love with Ultima Online in the first place.
 
 ## Important warning — Rules of Conduct and account risk
 
@@ -37,14 +49,22 @@ If an update or external edit causes a mismatch, do not force old files into a n
 
 ## Build and verify
 
-The GitHub Actions workflow runs synthetic-fixture tests, builds a self-contained Windows x64 executable using .NET 10, and generates a SHA-256 checksum. A preview can be downloaded from a successful Actions run by a signed-in GitHub user. Stable releases will be published after manual testing. You can also compile it yourself with the .NET 10 SDK on Windows:
+The GitHub Actions workflow runs synthetic-fixture tests, builds a self-contained Windows x64 executable using .NET 10, and generates a SHA-256 checksum. The workflow also generates a signed build provenance attestation. Published executables and checksums are available from the Releases page; development builds are available from successful Actions runs to signed-in GitHub users. You can also compile it yourself with the .NET 10 SDK on Windows:
 
 ```powershell
 dotnet run --project tests/Tests.csproj -c Release
 dotnet publish src/UO-LBR-Creature-Patcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
 ```
 
-Verify a downloaded executable with `Get-FileHash .\UO-LBR-Creature-Patcher.exe -Algorithm SHA256` and compare the result with `SHA256SUMS.txt` from the same build. A checksum verifies a file against the supplied hash; it is not a digital signature. The preview is unsigned and Windows may show a SmartScreen warning. A self-contained .NET executable may extract runtime components into a temporary directory.
+Verify a downloaded executable with `Get-FileHash .\UO-LBR-Creature-Patcher.exe -Algorithm SHA256` and compare the result with `SHA256SUMS.txt` from the same build. A checksum verifies a file against the supplied hash; it is not a digital signature. The Windows executable is not Authenticode-signed and Windows may show a SmartScreen warning. A self-contained .NET executable may extract runtime components into a temporary directory.
+
+To verify GitHub build provenance with the [GitHub CLI](https://cli.github.com/), run:
+
+```powershell
+gh attestation verify .\UO-LBR-Creature-Patcher.exe -R servacanem/UO-LBR-Creature-Patcher
+```
+
+This establishes build origin and integrity, not that the software is free of bugs or authorized by Broadsword.
 
 ## Safety and scope
 
