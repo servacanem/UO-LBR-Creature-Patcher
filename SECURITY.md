@@ -1,0 +1,9 @@
+# Security and file access
+
+The application operates locally on the three selected definition files and its own backup directory. It may create temporary files in the client directory during atomic file replacement, and an exclusive lock file while applying. No game binaries, animation archives, account credentials, network traffic or running process memory are accessed. It does not request administrator privileges.
+
+Original files are copied before any patch writes. SHA-256 hashes detect changed client files or damaged backups. Each replacement is staged separately; on a caught write failure the tool attempts to roll back changes. A crash or power loss may still interrupt a multi-file update. Always close the game and launcher and retain your backups. Hashes are integrity checks, not protection against a malicious person with write access to both the backup and manifest.
+
+The build workflow uses GitHub-hosted runners and official GitHub Actions with read-only repository permissions; the application has no external NuGet package dependencies. The executable is unsigned in the preview. Review the source and build workflow before running it, or build it locally.
+
+For a security issue, use GitHub's private vulnerability reporting if enabled; otherwise open an issue describing the problem without including credentials, personal paths, or proprietary game files.
