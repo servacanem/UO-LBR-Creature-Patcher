@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — development preview
+
+- Add prominent Rules of Conduct and account-risk notices to the application and documentation.
+- Require affirmative confirmation before applying either graphics option; default to No.
+- Keep restoration available without risk acknowledgment.
+- Preserve the 0.1.1 baseline compatibility fix and existing patch rules.
+
 ## 0.1.1 — development preview
 
 - Accept known already-restored Daemon (9) and Giant Spider (28) redirects without changing them.

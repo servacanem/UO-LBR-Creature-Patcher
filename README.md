@@ -2,7 +2,19 @@
 
 An open-source Windows utility for restoring selected classic creature graphics in the Ultima Online Classic Client, including pre-LBR artwork and an optional set of early mountable-creature appearances.
 
-**Development preview (0.1.1).** The original PowerShell prototype was manually tested for patching and restoration. This C# rewrite must pass the automated tests and be tested in the live Classic Client before a public stable release. No official game files or artwork are included.
+**Development preview (0.1.2).** The original PowerShell prototype was manually tested for patching and restoration. This C# rewrite must pass the automated tests and be tested in the live Classic Client before a public stable release. No official game files or artwork are included.
+
+## Important warning — Rules of Conduct and account risk
+
+**Use entirely at your own risk.** This is an unofficial, independent utility. It modifies local Ultima Online Classic Client definition files, and no authorization from Broadsword Online Games is claimed. Unauthorized modifications of this kind violate Rule 10 of the [official Ultima Online Rules of Conduct](https://uo.com/support/rules-of-conduct/):
+
+> You may not modify any part of the Ultima Online service, Ultima Online code, or Ultima Online web site that Broadsword Online Games does not specifically authorize you to modify.
+
+Rule 23 also prohibits the posting, use and distribution of unauthorized software tools related to Ultima Online without express written permission from Broadsword. The cosmetic, client-side nature of the changes does not exempt them from these rules. The Rules of Conduct provide for disciplinary action, including account warnings, suspension or termination and loss of unused paid access time without refund.
+
+This project is not affiliated with, endorsed by, or approved by Broadsword Online Games. The software is provided as-is under the MIT License, without warranty, to the extent permitted by applicable law. Users assume the risks of using it, including account penalties and client file problems. Restoring the original files does not guarantee protection from disciplinary action. This notice is not permission to violate the rules and does not override the Ultima Online service agreement. Obtain express written authorization before using or distributing the tool in connection with the official service.
+
+The application displays a warning and requires affirmative acknowledgment before applying either graphics option. Restoring originals remains available without accepting the warning.
 
 ## What changes
 
@@ -36,4 +48,4 @@ Verify a downloaded executable with `Get-FileHash .\UO-LBR-Creature-Patcher.exe 
 
 ## Safety and scope
 
-No application network requests, telemetry, updater, process injection, executable modification, or elevation request. See [SECURITY.md](SECURITY.md). The tool is unofficial and not affiliated with the Ultima Online publisher; use at your discretion and review applicable game rules. Licensed under MIT (source code only).
+No application network requests, telemetry, updater, process injection, executable modification, or elevation request. See [SECURITY.md](SECURITY.md). The tool is unofficial and not affiliated with the Ultima Online publisher; see the Rules of Conduct warning above. Licensed under MIT (source code only).

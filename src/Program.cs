@@ -21,11 +21,11 @@ internal sealed class MainForm : Form
 
     internal MainForm()
     {
-        Text = "UO LBR Creature Graphics Patcher — 0.1.1 preview";
-        ClientSize = new Size(690,430); MinimumSize = new Size(620,450);
+        Text = "UO LBR Creature Graphics Patcher — 0.1.2 preview";
+        ClientSize = new Size(740,540); MinimumSize = new Size(760,580);
         StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI",10);
-        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 1, RowCount = 9 };
-        for (int i=0;i<9;i++) panel.RowStyles.Add(new RowStyle(i==7 ? SizeType.Percent : SizeType.AutoSize, i==7 ? 100 : 0));
+        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 1, RowCount = 10 };
+        for (int i=0;i<10;i++) panel.RowStyles.Add(new RowStyle(i==8 ? SizeType.Percent : SizeType.AutoSize, i==8 ? 100 : 0));
         Controls.Add(panel);
         panel.Controls.Add(new Label { Text = "UO LBR Creature Graphics Patcher", Font = new Font(Font.FontFamily,15,FontStyle.Bold), AutoSize = true },0,0);
         panel.Controls.Add(new Label { Text = "Close Ultima Online and its launcher. Select your clean Classic Client folder.", AutoSize = true, Margin = new Padding(3,8,3,10) },0,1);
@@ -36,9 +36,15 @@ internal sealed class MainForm : Form
         panel.Controls.Add(new Label { Text = "Daemon, Balron, spiders, gargoyles, orcs, Titan and other selected legacy creatures.", AutoSize = true, Margin = new Padding(24,0,3,10) },0,4);
         panel.Controls.Add(mounts,0,5);
         panel.Controls.Add(new Label { Text = "Ki-rin, Unicorn, Ridgebacks and Giant Beetle (world creature bodies).", AutoSize = true, Margin = new Padding(24,0,3,10) },0,6);
-        panel.Controls.Add(status,0,7);
+        panel.Controls.Add(new Label
+        {
+            Text = "WARNING: Unauthorized client modifications violate UO Rules of Conduct. Account suspension or termination is possible. Use entirely at your own risk. See Rules 10 and 23.",
+            ForeColor = Color.DarkRed, AutoSize = true, MaximumSize = new Size(650, 0),
+            Font = new Font(Font.FontFamily, 10, FontStyle.Bold), Margin = new Padding(3, 4, 3, 8)
+        },0,7);
+        panel.Controls.Add(status,0,8);
         var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0,8,0,0) };
-        buttons.Controls.Add(apply); buttons.Controls.Add(restore); panel.Controls.Add(buttons,0,8);
+        buttons.Controls.Add(apply); buttons.Controls.Add(restore); panel.Controls.Add(buttons,0,9);
         status.Text = "Ready. First apply saves exact original files. Use a clean installation baseline.";
         apply.Enabled = restore.Enabled = false;
         browse.Click += (_,_) => { using var dialog = new FolderBrowserDialog { Description = "Select the folder containing Body.def, Bodyconv.def and mobtypes.txt", UseDescriptionForTitle = true }; if (dialog.ShowDialog(this)==DialogResult.OK) { folder.Text=dialog.SelectedPath; Inspect(); } };
@@ -63,6 +69,11 @@ internal sealed class MainForm : Form
             bool first = PatchStore.Inspect(folder.Text) is null;
             var question = restoring ? "Restore the exact backed-up definition files?" : first ? "Are these your clean original definition files, and is the client/launcher closed? The first backup defines the restore baseline." : "Apply these options? Make sure the client and launcher are closed.";
             if (MessageBox.Show(this,question,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes) return;
+            if (!restoring && (main.Checked || mounts.Checked))
+            {
+                const string warning = "This unofficial tool modifies Ultima Online client definition files. It has no known authorization from Broadsword Online Games. Unauthorized modifications violate Rule 10 of the Ultima Online Rules of Conduct. Rule 23 also prohibits unauthorized UO utilities, including their use and distribution.\r\n\r\nUsing this patcher with the official service may result in warnings, account suspension or termination, including loss of paid access time without refund. Use entirely at your own risk. Restoring the files does not guarantee that disciplinary action will be avoided.\r\n\r\nOfficial Rules of Conduct:\r\nhttps://uo.com/support/rules-of-conduct/\r\n\r\nBy choosing Yes, you acknowledge these risks and choose to proceed. Choose No to cancel without applying the patch.";
+                if (MessageBox.Show(this, warning, "Ultima Online Rules of Conduct — Use at your own risk", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            }
             string result = PatchStore.Apply(folder.Text,!restoring && main.Checked,!restoring && mounts.Checked,restoring);
             Inspect(); status.Text = result + "\r\nRestart the Classic Client.";
         }
