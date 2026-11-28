@@ -5,6 +5,7 @@
 - Retain the restoration rules and account-risk warnings from 0.1.2.
 - Maintainer verified independent patch options and original-file restoration on the Classic Client.
 - Add project motivation, release documentation and GitHub build provenance attestations.
+- Make the official Rules of Conduct URL clickable in the confirmation dialog; retain No as the default and allow restoration without acknowledgment.
 
 ## 0.1.2 — development preview
 

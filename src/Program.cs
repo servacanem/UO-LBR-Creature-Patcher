@@ -71,12 +71,125 @@ internal sealed class MainForm : Form
             if (MessageBox.Show(this,question,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes) return;
             if (!restoring && (main.Checked || mounts.Checked))
             {
-                const string warning = "This unofficial tool modifies Ultima Online client definition files. It has no known authorization from Broadsword Online Games. Unauthorized modifications violate Rule 10 of the Ultima Online Rules of Conduct. Rule 23 also prohibits unauthorized UO utilities, including their use and distribution.\r\n\r\nUsing this patcher with the official service may result in warnings, account suspension or termination, including loss of paid access time without refund. Use entirely at your own risk. Restoring the files does not guarantee that disciplinary action will be avoided.\r\n\r\nOfficial Rules of Conduct:\r\nhttps://uo.com/support/rules-of-conduct/\r\n\r\nBy choosing Yes, you acknowledge these risks and choose to proceed. Choose No to cancel without applying the patch.";
-                if (MessageBox.Show(this, warning, "Ultima Online Rules of Conduct — Use at your own risk", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                using var warning = new RulesOfConductDialog();
+                if (warning.ShowDialog(this) != DialogResult.Yes) return;
             }
             string result = PatchStore.Apply(folder.Text,!restoring && main.Checked,!restoring && mounts.Checked,restoring);
             Inspect(); status.Text = result + "\r\nRestart the Classic Client.";
         }
         catch (Exception ex) { status.Text = ex.Message; MessageBox.Show(this,ex.Message,"Patch not completed",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
     }
+}
+
+
+// A dedicated dialog is used because a standard MessageBox cannot display a clickable link.
+internal sealed class RulesOfConductDialog : Form
+{
+    private const string RulesUrl = "https://uo.com/support/rules-of-conduct/";
+
+    internal RulesOfConductDialog()
+    {
+        Text = "Ultima Online Rules of Conduct — Use at your own risk";
+        Font = new Font("Segoe UI", 10);
+        AutoScaleMode = AutoScaleMode.Font;
+        StartPosition = FormStartPosition.CenterParent;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ShowInTaskbar = false;
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
+
+        var layout = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Fill,
+            Padding = new Padding(18),
+            ColumnCount = 1,
+            RowCount = 5
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        for (int i = 0; i < 5; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        Controls.Add(layout);
+
+        layout.Controls.Add(new Label
+        {
+            Text = "Unauthorized client modifications",
+            ForeColor = Color.DarkRed,
+            Font = new Font(Font, FontStyle.Bold),
+            AutoSize = true,
+            Margin = new Padding(3, 3, 3, 10)
+        }, 0, 0);
+        layout.Controls.Add(Paragraph(
+            "This unofficial tool modifies Ultima Online client definition files. It has no known authorization from Broadsword Online Games. Unauthorized modifications violate Rule 10 of the Ultima Online Rules of Conduct. Rule 23 also prohibits unauthorized UO utilities, including their use and distribution.\r\n\r\n" +
+            "Using this patcher with the official service may result in warnings, account suspension or termination, including loss of paid access time without refund. Use entirely at your own risk. Restoring the files does not guarantee that disciplinary action will be avoided."), 0, 1);
+
+        var link = new LinkLabel
+        {
+            Text = RulesUrl,
+            AutoSize = true,
+            TabStop = true,
+            AccessibleName = "Open the official Ultima Online Rules of Conduct in your browser",
+            Margin = new Padding(3, 4, 3, 12)
+        };
+        link.Links.Clear();
+        link.Links.Add(0, RulesUrl.Length);
+        link.LinkClicked += (_, _) =>
+        {
+            try
+            {
+                // Only this fixed HTTPS URL may be opened, and only after the user clicks it.
+                using var browser = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = RulesUrl,
+                    UseShellExecute = true
+                });
+                link.LinkVisited = true;
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(this, "Unable to open your default browser. You can visit the official Rules of Conduct manually:\r\n" + RulesUrl,
+                    Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        };
+        var rules = new FlowLayoutPanel
+        {
+            FlowDirection = FlowDirection.TopDown,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false,
+            Margin = new Padding(0)
+        };
+        rules.Controls.Add(new Label { Text = "Official Rules of Conduct:", AutoSize = true });
+        rules.Controls.Add(link);
+        layout.Controls.Add(rules, 0, 2);
+        layout.Controls.Add(Paragraph("By choosing Yes, you acknowledge these risks and choose to proceed. Choose No to cancel without applying the patch."), 0, 3);
+
+        var buttons = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 8, 0, 0)
+        };
+        var no = new Button { Text = "No", DialogResult = DialogResult.No, AutoSize = true, MinimumSize = new Size(85, 30) };
+        var yes = new Button { Text = "Yes", DialogResult = DialogResult.Yes, AutoSize = true, MinimumSize = new Size(85, 30) };
+        buttons.Controls.Add(no);
+        buttons.Controls.Add(yes);
+        layout.Controls.Add(buttons, 0, 4);
+        AcceptButton = no;
+        CancelButton = no;
+        Shown += (_, _) => no.Focus();
+    }
+
+    private static Label Paragraph(string text) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        MaximumSize = new Size(510, 0),
+        Margin = new Padding(3, 3, 3, 10)
+    };
 }

@@ -26,7 +26,7 @@ Rule 23 also prohibits the posting, use and distribution of unauthorized softwar
 
 This project is not affiliated with, endorsed by, or approved by Broadsword Online Games. The software is provided as-is under the MIT License, without warranty, to the extent permitted by applicable law. Users assume the risks of using it, including account penalties and client file problems. Restoring the original files does not guarantee protection from disciplinary action. This notice is not permission to violate the rules and does not override the Ultima Online service agreement. Obtain express written authorization before using or distributing the tool in connection with the official service.
 
-The application displays a warning and requires affirmative acknowledgment before applying either graphics option. Restoring originals remains available without accepting the warning.
+The application displays a warning and requires affirmative acknowledgment before applying either graphics option. The warning includes a clickable link to the official Rules of Conduct, which opens in the default browser only when selected. Restoring originals remains available without accepting the warning.
 
 ## What changes
 
