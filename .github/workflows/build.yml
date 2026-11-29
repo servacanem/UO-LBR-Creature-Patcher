@@ -1,38 +1,59 @@
 name: Build Windows executable
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   id-token: write
   attestations: write
+
 jobs:
   build:
     runs-on: windows-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
       - name: Run patch safety tests
         run: dotnet run --project tests/Tests.csproj --configuration Release
-      - name: Build standalone Windows x64 executable
-        run: dotnet publish src/UO-LBR-Creature-Patcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
-      - name: Generate SHA-256 checksum
+
+      - name: Build Windows x64 executable
+        run: dotnet publish src/UO-LBR-Creature-Patcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish/x64
+
+      - name: Build Windows x86 executable
+        run: dotnet publish src/UO-LBR-Creature-Patcher.csproj -c Release -r win-x86 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish/x86
+
+      - name: Prepare release files
         shell: pwsh
         run: |
-          $file = 'publish/UO-LBR-Creature-Patcher.exe'
-          $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  UO-LBR-Creature-Patcher.exe" | Set-Content -Encoding ascii publish/SHA256SUMS.txt
+          New-Item -ItemType Directory -Force -Path release
+          Copy-Item publish/x64/UO-LBR-Creature-Patcher.exe release/UO-LBR-Creature-Patcher-x64.exe
+          Copy-Item publish/x86/UO-LBR-Creature-Patcher.exe release/UO-LBR-Creature-Patcher-x86.exe
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem release/*.exe | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content -Encoding ascii release/SHA256SUMS.txt
+
       - name: Attest executable build provenance
         uses: actions/attest@v4
         with:
-          subject-path: publish/UO-LBR-Creature-Patcher.exe
+          subject-path: 'release/*.exe'
+
       - uses: actions/upload-artifact@v4
         with:
-          name: UO-LBR-Creature-Patcher-win-x64
+          name: UO-LBR-Creature-Patcher-Windows
           path: |
-            publish/UO-LBR-Creature-Patcher.exe
-            publish/SHA256SUMS.txt
+            release/*.exe
+            release/SHA256SUMS.txt
           if-no-files-found: error
