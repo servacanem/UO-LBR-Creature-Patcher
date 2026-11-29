@@ -43,6 +43,10 @@ Ancient Wyrm bodies 46 and 798 have their LBR redirects disabled while retaining
 3. Select either or both options and click **Apply selected options**. The first successful apply creates `UO-LBR-Patcher-Backup` in the chosen directory. Keep it intact.
 4. Restart the game. To remove only one option, close the game and launcher, uncheck that option, and apply again. **Restore originals** restores the exact backed-up files. Neither option modifies animation archives, executables or packets.
 
+### Windows permissions
+
+The patcher runs with your normal Windows permissions by default. If the selected client installation is protected (for example, `C:\Program Files (x86)`), Windows may deny write access to the definition files, backup directory or operation lock file. Close the patcher, right-click the executable and select **Run as administrator**, then select the same client folder and retry. Use normal permissions for installations that are already writable. The patcher does not request elevation automatically. Do not disable UAC or change system-wide folder permissions.
+
 ## Updates and recovery
 
 Restore originals before running official client updates. The tool stores SHA-256 hashes of the baseline and expected current files. It refuses to patch or restore if those files differ from the recorded configuration. It also refuses unexpected targeted mappings, rather than guessing at new client formats. The known already-disabled Daemon (9) and Giant Spider (28) redirects are accepted and preserved exactly; restoring returns to your own original baseline, not a guessed stock configuration.
@@ -51,19 +55,19 @@ If an update or external edit causes a mismatch, do not force old files into a n
 
 ## Build and verify
 
-The GitHub Actions workflow runs synthetic-fixture tests, builds a self-contained Windows x64 executable using .NET 10, and generates a SHA-256 checksum. The workflow also generates a signed build provenance attestation. Published executables and checksums are available from the Releases page; development builds are available from successful Actions runs to signed-in GitHub users. You can also compile it yourself with the .NET 10 SDK on Windows:
+The GitHub Actions workflow runs synthetic-fixture tests, builds compressed self-contained Windows x64 and x86 executables using .NET 10, and generates SHA-256 checksums for both. The workflow also generates a signed build provenance attestation. Choose the x64 release executable for supported 64-bit Windows or the x86 executable for supported 32-bit Windows. Published executables and checksums are available from the Releases page; development builds are available from successful Actions runs to signed-in GitHub users. You can also compile it yourself with the .NET 10 SDK on Windows:
 
 ```powershell
 dotnet run --project tests/Tests.csproj -c Release
-dotnet publish src/UO-LBR-Creature-Patcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
+dotnet publish src/UO-LBR-Creature-Patcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
 ```
 
-Verify a downloaded executable with `Get-FileHash .\UO-LBR-Creature-Patcher.exe -Algorithm SHA256` and compare the result with `SHA256SUMS.txt` from the same build. A checksum verifies a file against the supplied hash; it is not a digital signature. The Windows executable is not Authenticode-signed and Windows may show a SmartScreen warning. A self-contained .NET executable may extract runtime components into a temporary directory.
+Verify a downloaded executable with `Get-FileHash .\UO-LBR-Creature-Patcher-x64.exe -Algorithm SHA256` and compare the result with `SHA256SUMS.txt` from the same build. A checksum verifies a file against the supplied hash; it is not a digital signature. The Windows executable is not Authenticode-signed and Windows may show a SmartScreen warning. A self-contained .NET executable may extract runtime components into a temporary directory.
 
 To verify GitHub build provenance with the [GitHub CLI](https://cli.github.com/), run:
 
 ```powershell
-gh attestation verify .\UO-LBR-Creature-Patcher.exe -R servacanem/UO-LBR-Creature-Patcher
+gh attestation verify .\UO-LBR-Creature-Patcher-x64.exe -R servacanem/UO-LBR-Creature-Patcher
 ```
 
 This establishes build origin and integrity, not that the software is free of bugs or authorized by Broadsword.

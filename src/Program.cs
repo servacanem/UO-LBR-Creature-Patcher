@@ -62,6 +62,11 @@ internal sealed class MainForm : Form
             apply.Enabled = true; restore.Enabled = state is not null;
             status.Text = state is null ? "No backup yet. First apply requires clean, unmodified definition files." : "Backup verified. Current files match the last recorded configuration.";
         }
+        catch (UnauthorizedAccessException ex)
+        {
+            apply.Enabled = restore.Enabled = false;
+            ShowPermissionError(ex);
+        }
         catch (Exception ex) { apply.Enabled = restore.Enabled = false; status.Text = ex.Message; }
     }
     private void Execute(bool restoring)
@@ -79,7 +84,18 @@ internal sealed class MainForm : Form
             string result = PatchStore.Apply(folder.Text,!restoring && main.Checked,!restoring && mounts.Checked,restoring);
             Inspect(); status.Text = result + "\r\nRestart the Classic Client.";
         }
+        catch (UnauthorizedAccessException ex) { ShowPermissionError(ex); }
         catch (Exception ex) { status.Text = ex.Message; MessageBox.Show(this,ex.Message,"Patch not completed",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
+    }
+
+    private void ShowPermissionError(UnauthorizedAccessException ex)
+    {
+        string message = "Windows denied access to the selected client files or folder.\r\n\r\n" +
+            "If Ultima Online is installed in Program Files or Program Files (x86), close this patcher, then right-click its executable and select Run as administrator. Select the same client folder and try again.\r\n\r\n" +
+            "If the problem persists, verify the folder permissions and that the game and launcher are closed. Do not delete the backup.\r\n\r\n" +
+            "Technical details: " + ex.Message;
+        status.Text = message;
+        MessageBox.Show(this,message,"Client folder access denied",MessageBoxButtons.OK,MessageBoxIcon.Warning);
     }
 }
 
