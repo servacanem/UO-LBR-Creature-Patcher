@@ -2,7 +2,7 @@
 
 An open-source Windows utility for restoring selected classic creature graphics in the Ultima Online Classic Client, including pre-LBR artwork and an optional set of early mountable-creature appearances.
 
-**Version 1.0.0.** The C# implementation was manually tested by the project maintainer on the Classic Client, including both restoration options independently and restoration of the original files. No game definition files or animation archives are included. The application icon uses the supplied dog sprite; it is not covered by the source-code MIT license, and no rights to Ultima Online artwork are claimed. The Ancient Wyrm dual-redirect restoration was confirmed in-game. The Evil Mage human classification restored clothing in manual testing; the exact flag value used in this build (0) should be confirmed in-game before publication. See [Releases](https://github.com/servacanem/UO-LBR-Creature-Patcher/releases) for published executables.
+**Version 1.0.0.** Available for supported 32-bit (x86) and 64-bit (x64) Windows systems. No game definition files or animation archives are included. The application icon uses an original Ultima Online dog sprite, which is not covered by the project's MIT license. No rights to Ultima Online artwork are claimed. Visit the [Releases](https://github.com/servacanem/UO-LBR-Creature-Patcher/releases) page to download the latest version.
 
 ## Project Motivation
 
